@@ -1,180 +1,210 @@
 
+import React, { useState, useEffect, useRef } from 'react'
 
-// const student = () => {
+const Student = () => {
 
-// const nameRef = useRef("");
-//   const emailRef = useRef("");
-//   const ageRef = useRef("");
-//   const courseRef = useRef("");
+  const [students, setStudents] = useState([])
+  const [editId, setEditId] = useState(null)
 
+  const nameRef = useRef(null)
+  const emailRef = useRef(null)
+  const ageRef = useRef(null)
+  const courseRef = useRef(null)
 
-
-
-
-//   return (
-//    <>
-   
-// <h1>Student Management</h1>
-
-
-
-
-
-
-
-
-// <form >
-//  <input type="text" placeholder="Enter the Name:" ref={nameRef} />
-// <input type="email" placeholder="Enter the Email:" ref={emailRef} />
-// <input type="age" placeholder="Enter the Age:" ref={ageRef} />
-// <input type="course" placeholder="Enter the Course:" ref={courseRef} />
-
-
-
-
-
-
-
-// </form>
-
-
-
-   
-   
-//    </>
-//   )
-// }
-
-// export default student
-
-
-
-
-
-
-
-
-
-
-import React, { useState, useEffect, useRef } from "react";
-
-const App = () => {
-
-  const nameRef = useRef();
-  const emailRef = useRef();
-  const ageRef = useRef();
-  const courseRef = useRef();
-
-  const [students, setStudents] = useState([]);
-  const [editId, setEditId] = useState(null);
-
-
+  // Get data from Local Storage
   useEffect(() => {
-    const data = JSON.parse(localStorage.getItem("students"));
+
+    const data = JSON.parse(localStorage.getItem("students"))
+
     if (data) {
-      setStudents(data);
+      setStudents(data)
     }
-  }, []);
 
-  
+  }, [])
+
+  // Save data in Local Storage
   useEffect(() => {
-    localStorage.setItem("students", JSON.stringify(students));
-  }, [students]);
 
-  // Clear inputs
+    localStorage.setItem("students", JSON.stringify(students))
+
+  }, [students])
+
+
+  // Clear Inputs
   const clearInputs = () => {
-    nameRef.current.value = "";
-    emailRef.current.value = "";
-    ageRef.current.value = "";
-    courseRef.current.value = "";
 
-    nameRef.current.focus();
-    setEditId(null);
-  };
+    nameRef.current.value = ""
+    emailRef.current.value = ""
+    ageRef.current.value = ""
+    courseRef.current.value = ""
 
-  // Add and Update
-  const handleSubmit = () => {
+    setEditId(null)
 
-    const obj = {
-      id: editId || Date.now(),
-      name: nameRef.current.value,
-      email: emailRef.current.value,
-      age: ageRef.current.value,
-      course: courseRef.current.value
-    };
+    nameRef.current.focus()
 
-    if (!obj.name || !obj.email || !obj.age || !obj.course) {
-      alert("Please fill all fields");
-      return;
+  }
+
+
+  // Add Student
+  const handleAdd = () => {
+
+    const name = nameRef.current.value.trim()
+    const email = emailRef.current.value.trim()
+    const age = ageRef.current.value
+    const course = courseRef.current.value.trim()
+
+    if (!name || !email || !age || !course) {
+      alert("Please fill all fields")
+      return
     }
 
-    if (editId) {
-      setStudents(students.map((item) =>
-        item.id === editId ? obj : item
-      ));
-    } 
-    else {
-      setStudents([...students, obj]);
+    const newStudent = {
+      id: Date.now(),
+      name,
+      email,
+      age,
+      course
     }
 
-    clearInputs();
-  };
+    setStudents([...students, newStudent])
 
-  // Edit
+    clearInputs()
+
+  }
+
+
+  // Edit Student
   const handleEdit = (item) => {
-    nameRef.current.value = item.name;
-    emailRef.current.value = item.email;
-    ageRef.current.value = item.age;
-    courseRef.current.value = item.course;
 
-    setEditId(item.id);
-  };
+    nameRef.current.value = item.name
+    emailRef.current.value = item.email
+    ageRef.current.value = item.age
+    courseRef.current.value = item.course
 
-  // Delete
+    setEditId(item.id)
+
+  }
+
+
+  // Update Student
+  const handleUpdate = () => {
+
+    const name = nameRef.current.value.trim()
+    const email = emailRef.current.value.trim()
+    const age = ageRef.current.value
+    const course = courseRef.current.value.trim()
+
+    if (!name || !email || !age || !course) {
+      alert("Please fill all fields")
+      return
+    }
+
+    const updatedData = students.map((item) => {
+
+      if (item.id === editId) {
+        return {
+          ...item,
+          name,
+          email,
+          age,
+          course
+        }
+      }
+
+      return item
+
+    })
+
+    setStudents(updatedData)
+
+    clearInputs()
+
+  }
+
+
+  // Delete Student
   const handleDelete = (id) => {
-    setStudents(students.filter((item) => item.id !== id));
-  };
+
+    const filteredData = students.filter((item) => item.id !== id)
+
+    setStudents(filteredData)
+
+  }
+
 
   return (
     <>
-      <h2>Student Management System</h2>
+     
+  <div className="flex flex-row items-center gap-4 p-4">
 
-      <input ref={nameRef} type="text" placeholder="Enter Name" />
-      <br /><br />
+  <div className="flex items-center gap-2">
+    <label>Name:</label>
+    <input type="text" placeholder="Enter Name"
+      className="w-36 p-2 border rounded-lg" />
+  </div>
 
-      <input ref={emailRef} type="email" placeholder="Enter Email" />
-      <br /><br />
+  <div className="flex items-center gap-2">
+    <label>Email:</label>
+    <input type="email" placeholder="Enter Email"
+      className="w-36 p-2 border rounded-lg" />
+  </div>
 
-      <input ref={ageRef} type="number" placeholder="Enter Age" />
-      <br /><br />
+  <div className="flex items-center gap-2">
+    <label>Age:</label>
+    <input type="number" placeholder="Enter Age"
+      className="w-28 p-2 border rounded-lg" />
+  </div>
 
-      <input ref={courseRef} type="text" placeholder="Enter Course" />
-      <br /><br />
+  <div className="flex items-center gap-2">
+    <label>Course:</label>
+    <input type="text" placeholder="Enter Course"
+      className="w-36 p-2 border rounded-lg" />
+  </div>
 
-      <button onClick={handleSubmit}>
-        {editId ? "Update" : "Add Student"}
-      </button>
+</div>
+
+      {editId === null ? (
+
+        <button onClick={handleAdd}>Add Student</button>
+
+      ) : (
+
+        <button onClick={handleUpdate}>Update Student</button>
+
+      )}
 
       <button onClick={clearInputs}>Clear</button>
 
-      <h3>Total Students: {students.length}</h3>
+
+      <h2>Total Students: {students.length}</h2>
+
 
       {students.map((item) => (
+
         <div key={item.id}>
-          <h4>{item.name}</h4>
+
+          <h3>{item.name}</h3>
+
           <p>Email: {item.email}</p>
           <p>Age: {item.age}</p>
           <p>Course: {item.course}</p>
 
-          <button onClick={() => handleEdit(item)}>Edit</button>
+          <button onClick={() => handleEdit(item)}>
+            Edit
+          </button>
 
-          <button onClick={() => handleDelete(item.id)}>Delete</button>
+          <button onClick={() => handleDelete(item.id)}>
+            Delete
+          </button>
 
           <hr />
-        </div>
-      ))}
-    </>
-  );
-};
 
-export default App;
+        </div>
+
+      ))}
+
+    </>
+  )
+}
+
+export default Student

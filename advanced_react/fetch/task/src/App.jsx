@@ -22,9 +22,10 @@ const App = () => {
     <>
     {
   showdata.map((e,i)=>(
+   
    <div key={e.id}>
-    <p>{e.category}</p>
 
+    <p>{e.category}</p>
 
    </div>
 
