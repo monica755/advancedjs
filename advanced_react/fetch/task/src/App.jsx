@@ -1,41 +1,60 @@
-import { useState } from "react"
-
+import React, { useEffect, useState } from 'react'
 
 const App = () => {
- const [showdata,setShowdata]=useState([])
-  const fetchDatas=async()=>{
-    try{
-      const data =await fetch("https://dummyjson.com/products")
-      const datas =await data.json()
-      console.log(data.products);
-      
-      console.log(datas);
-     
-    }
-    catch(error){
+  const [showData,setshowData] =useState([])
+
+const fetchDatas = async() =>{
+
+
+
+
+try{
+  const res =await fetch("https://dummyjson.com/products?limit=5")
+ 
+  console.log(res);
+
+ const parseData= await res.json()
+  
+   let datas = parseData.products
+   console.log(parseData);
+   
+
+ setshowData(datas)
+
+  }catch (error){
     console.log(error);
     
-  }
+
+
+ }
+
+}
+
+useEffect(()=>{
+     fetchDatas()
   
-  }
+   },[])
+
+
+
+
   return (
-    <>
-    {
-  showdata.map((e,i)=>(
-   
-   <div key={e.id}>
+   <>
+   <div>
+    {showData.map((e,i)=>(
+      <div key={e.id}>
+        <h2>{e.title}</h2>
+        <p>{e.category}</p>
+        <p>{e.price}</p>
 
-    <p>{e.category}</p>
-
-   </div>
-
-
+      </div>
 
     ))}
-    
-    
-    
-    </>
+
+
+
+   </div>
+   </>
   )
 }
 
